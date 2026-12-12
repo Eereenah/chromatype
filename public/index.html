@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chromatype — Photo color editor</title>
+<meta name="description" content="Color-match a photo to Pantone swatches, compose a print and save the image.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23da291c' d='M3 0h26v32H3z'/%3E%3Cpath fill='white' d='M3 24h26v8H3z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css"><link rel="preload" as="image" href="riviera.jpg">
+<script type="module" src="editor.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="photo" viewBox="0 0 34 30"><rect x="1" y="1" width="32" height="28" rx="1"/><circle cx="10" cy="9" r="2.5"/><path d="m1 24 9-8 6 5 8-10 9 10"/></symbol>
+</svg>
+<header>
+<div class="brand"><svg viewBox="0 0 40 38" aria-hidden="true"><g fill="currentColor" stroke="var(--paper)" stroke-width="1.5"><rect x="2" y="2" width="17" height="33" rx="1.5"/><rect x="2" y="2" width="17" height="33" rx="1.5" transform="rotate(22 10 34)"/><rect x="2" y="2" width="17" height="33" rx="1.5" transform="rotate(45 10 34)"/></g><circle cx="11" cy="27" r="2.2" fill="var(--paper)"/></svg>Chromatype</div>
+<button id="back" title="Shuffle background color"><span><b>PANTONE<sup>®</sup></b> <span id="bgcode"></span></span><span id="bgname"></span><i data-icon="shuffle"></i></button>
+<nav><input type="file" accept="image/*" id="file" hidden>
+<button id="add" class="btn"><i data-icon="upload"></i>Upload<span>&nbsp;photo</span></button>
+<button id="export" class="btn solid"><i data-icon="download"></i>Export</button></nav>
+</header>
+<main>
+<section id="stage" aria-label="Composition preview">
+<div id="art"><canvas id="canvas" width="1122" height="1402" tabindex="0" aria-label="Photo with Pantone swatch. Drag or use arrow keys to move the overlay."></canvas></div>
+<div class="tools">
+<button id="undo" title="Undo" aria-label="Undo" disabled><i data-icon="undo"></i></button>
+<button id="redo" title="Redo" aria-label="Redo" disabled><i data-icon="undo"></i></button>
+<span id="hint"></span>
+<button id="expand" aria-label="View full image" title="View full image"><i data-icon="expand"></i></button>
+</div>
+</section>
+<section id="settings" aria-label="Edit photo">
+<div class="row"><h2>Dominant colors</h2><button id="pick"><i data-icon="pick"></i><span>Pick color</span></button></div>
+<div id="palette" role="group" aria-label="Dominant colors"></div>
+<div class="row"><button id="browse" title="Browse Pantone colors"><span>PANTONE<sup>®</sup> <span id="code"></span></span><i data-icon="down"></i></button>
+<button id="hex" title="Copy hex code"><span></span><i data-icon="copy"></i></button></div>
+<hr>
+<h2>Layout</h2>
+<div id="layouts" role="group" aria-label="Swatch layout">
+<button data-layout="overlay" aria-pressed="true"><span><svg viewBox="0 0 44 36"><use href="#photo" x="5" y="3" width="34" height="30"/><path class="chip" d="M15 9h14v18H15z"/><path class="cut" d="M17 23h10"/></svg></span>Overlay</button>
+<button data-layout="frame"><span><svg viewBox="0 0 44 36"><rect x="3" y="1" width="38" height="34" stroke-width="2.5" rx="1"/><use href="#photo" x="7.5" y="5.5" width="29" height="25"/></svg></span>Frame</button>
+<button data-layout="left"><span><svg viewBox="0 0 44 36"><use href="#photo" x="6" y="3" width="34" height="30"/><path class="chip" d="M4 3h13v30H4z"/><path class="cut" d="M6 28h9"/></svg></span>Left split</button>
+<button data-layout="right"><span><svg viewBox="0 0 44 36"><use href="#photo" x="4" y="3" width="34" height="30"/><path class="chip" d="M27 3h13v30H27z"/><path class="cut" d="M29 28h9"/></svg></span>Right split</button>
+</div>
+<hr>
+<div class="row"><label for="size" id="sizeTitle">Swatch size</label><output for="size" id="amount"></output></div>
+<input type="range" id="size" min="16" max="64" value="32">
+<div class="row"><label for="label">Custom label</label><button id="reset" title="Restore the initial composition"><i data-icon="reset"></i>Reset</button></div>
+<div class="field"><input id="label" autocomplete="off" maxlength="42" placeholder="Add a name or location"><i data-icon="edit"></i></div>
+</section>
+</main>
+<dialog id="colors">
+<div class="row"><h2>Choose a color</h2><button class="close" aria-label="Close"><i data-icon="close"></i></button></div>
+<p>Matches are screen approximations. Search by Pantone code, name or hex value.</p>
+<input id="query" type="search" placeholder="485 C, Peach Fuzz, #DA291C" aria-label="Search colors" autocomplete="off"><div id="results"></div>
+</dialog>
+<dialog id="exportBox">
+<div class="row"><h2>Export image</h2><button class="close" aria-label="Close"><i data-icon="close"></i></button></div>
+<img alt="Export preview" id="smallPreview">
+<div class="row"><label for="format">Format</label><select id="format"><option value="png">PNG</option><option value="jpeg">JPEG</option></select></div>
+<p id="dimensions"></p>
+<button class="btn solid" id="save"><i data-icon="download"></i><span>Download PNG</span></button>
+</dialog>
+<dialog id="large"><button class="close" aria-label="Close"><i data-icon="close"></i></button><img alt="Full composition"></dialog>
+<div id="drop" hidden>Drop your photo here</div><div id="message" role="status" hidden></div>
+</body>
+</html>
